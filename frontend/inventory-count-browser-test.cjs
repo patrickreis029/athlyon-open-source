@@ -1,0 +1,21 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),{randomUUID}=require("node:crypto"),fs=require("node:fs"),path=require("node:path");
+(async()=>{const base=process.env.ATHLYON_FRONTEND_URL||"http://127.0.0.1:3100";assert.ok(["localhost","127.0.0.1"].includes(new URL(base).hostname));
+ const pkg=process.env.ATHLYON_CHROMIUM_PACKAGE?(await import(process.env.ATHLYON_CHROMIUM_PACKAGE)).default:null,browser=await chromium.launch(pkg?{executablePath:await pkg.executablePath(),args:pkg.args,headless:true}:{executablePath:process.env.ATHLYON_CHROMIUM_PATH||"/usr/bin/chromium",args:["--no-sandbox","--disable-dev-shm-usage"],headless:true});
+ try{const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],overflow=[],stamp=Date.now();p.on("pageerror",e=>errors.push(e.message));
+ const bff=async(data)=>{const r=await p.request.post(base+"/api/inventory-demo",{data:{unit:"Centro",attempt:randomUUID(),...data}});assert.equal(r.status(),200,await r.text());return r.json()};
+ const product=(await bff({action:"product",sku:"DEMO-COUNT-"+stamp,name:"Produto Exemplo Contagem "+stamp,costMinor:250,priceMinor:500})).data;
+ const balance=async()=>{const r=await p.request.get(base+"/api/inventory-count-demo?unit=Centro");assert.equal(r.status(),200);return (await r.json()).products.find(x=>x.id===product.id).balance};
+ const nav=async()=>{await p.getByLabel("Perfil",{exact:true}).selectOption("gestor");await p.locator("nav").getByRole("button",{name:"Estoque e PDV",exact:true}).click();await p.getByRole("button",{name:"Inventário físico",exact:true}).click();await p.getByLabel("Produto para contagem").locator("option[value='"+product.id+"']").waitFor({state:"attached"});await p.getByLabel("Produto para contagem").selectOption(product.id)};
+ await p.goto(base);await nav();
+ const preview=async()=>{await p.getByRole("button",{name:"Consultar saldo atual"}).click();await p.getByLabel("Quantidade contada").waitFor()};
+ const fill=async(n,ref)=>{await p.getByLabel("Quantidade contada").fill(String(n));await p.getByLabel("Referência DEMO").fill(ref);assert.ok(await p.getByRole("button",{name:"Confirmar contagem",exact:true}).isDisabled());await p.getByLabel("Confirmo a contagem e o ajuste ao saldo informado.").check()};
+ const confirm=async()=>{await p.getByRole("button",{name:"Confirmar contagem",exact:true}).click()};
+ await preview();await fill(5,"DEMO-CONTA-A-"+stamp);await confirm();await p.getByText("Contagem registrada: +5 un. de diferença.",{exact:true}).waitFor();assert.equal(await balance(),5);
+ await preview();await fill(5,"DEMO-CONTA-Z-"+stamp);await confirm();await p.getByText("Contagem registrada: 0 un. de diferença.",{exact:true}).waitFor();assert.equal(await balance(),5);
+ await preview();await fill(0,"DEMO-CONTA-B-"+stamp);for(const kind of ["entry","exit"])await bff({action:"movement",productId:product.id,kind,quantity:1,reason:"DEMO-MOVIMENTO"});await confirm();await p.getByText(/Estoque alterado ou referência repetida/).waitFor();assert.equal(await balance(),5);
+ await preview();await fill(0,"DEMO-CONTA-B-"+stamp);const out=path.join(__dirname,"../evidence/screens-react");fs.mkdirSync(out,{recursive:true});await p.setViewportSize({width:390,height:844});await p.screenshot({path:path.join(out,"mobile-inventario-fisico.png"),fullPage:true});await confirm();await p.getByText("Contagem registrada: -5 un. de diferença.",{exact:true}).waitFor();assert.equal(await balance(),0);
+ for(const width of [320,390,768,1440]){await p.setViewportSize({width,height:900});const d=await p.evaluate(()=>({w:innerWidth,b:document.body.scrollWidth,d:document.documentElement.scrollWidth}));if(d.b>d.w+1||d.d>d.w+1)overflow.push(d)}
+ await p.getByLabel("Filtrar produto").selectOption(product.id);await p.getByText("DEMO-CONTA-B-"+stamp,{exact:true}).waitFor();await p.screenshot({path:path.join(out,"desktop-inventario-fisico.png"),fullPage:true});await p.reload();await nav();await p.getByText("DEMO-CONTA-B-"+stamp,{exact:true}).waitFor();assert.deepEqual(errors,[]);assert.deepEqual(overflow,[]);
+ console.log("PASS physical count UI: explicit confirmation, absolute positive/zero/negative, stale net-zero conflict, history/reload, 4 widths, no JS/overflow.");
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

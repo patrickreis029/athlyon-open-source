@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {TotalPassFixtureAdapter} from './totalpass-fixture.ts';
+const t=Date.parse('2030-01-01T10:00:00Z');
+const c={tenantId:'DEMO-TENANT',unitId:'DEMO-UNIT-A',placeId:'11111111-1111-1111-1111-111111111111',partnerKey:'DEMO-PARTNER',placeKey:'DEMO-PLACE-A',mode:'fixture' as const};
+const j=(x:unknown)=>JSON.stringify(x);
+const check=(ref='DEMO-CHECK',place=c.placeId)=>({type:'CHECK_IN_CREATED',endpoint:'https://totalpass.invalid/api/v1/webhook_confirmations/'+ref,check_in:{started_at:new Date(t-60000).toISOString(),expires_at:new Date(t+10000).toISOString(),plan_code:'DEMO-PLAN'},place:{place},user:{code:'DEMO-USER'}});
+const slot='abcdef000000000000000001';
+const booking=()=>({event:{id:'DEMO-EVENT',plan_code:'DEMO-PLAN'},place:{place:c.placeId},user:{code:'DEMO-USER'},slot:{id:slot,status:'active',date:'2030-01-01T18:00:00Z',confirmation_url:'https://booking.totalpass.invalid/partner/slot/confirmSlot/'+slot}});
+test('strict fixture config, scope and inbound fail closed; suppress duplicate and reject conflicting fixture',async()=>{
+ let calls=0;const tx=async()=>{calls++;return{status:200}};
+ assert.throws(()=>new TotalPassFixtureAdapter({...c,placeKey:'real-key'},tx));
+ const a=new TotalPassFixtureAdapter(c,tx,()=>t);
+ assert.throws(()=>a.receiveProviderWebhook('checkin',j(check())));
+ assert.throws(()=>a.receiveFixture('checkin',j(check('DEMO-OTHER','22222222-2222-2222-2222-222222222222'))));
+ assert.throws(()=>a.receiveFixture('checkin',j({...check(),endpoint:'https://totalpass.com/api/v1/webhook_confirmations/DEMO-CHECK'})));
+ assert.throws(()=>a.receiveFixture('checkin','x'.repeat(16385)));
+ const x=a.receiveFixture('checkin',j(check()));
+ assert.equal(a.receiveFixture('checkin',j(check())).id,x.id);
+ assert.throws(()=>a.receiveFixture('checkin',j({...check(),user:{code:'DEMO-DIFFERENT'}})));
+ assert.equal(a.list().length,1);assert.equal(calls,0);
+ assert.equal(x.physicalEntry,'not_recorded');assert.equal(x.access,'not_evaluated');assert.equal(x.settlement,'not_recorded');
+ const b=new TotalPassFixtureAdapter({...c,unitId:'DEMO-UNIT-B',placeKey:'DEMO-PLACE-B'},tx,()=>t);
+ assert.notEqual(b.receiveFixture('checkin',j(check())).id,x.id);await assert.rejects(()=>b.resolveFixture(x.id,'confirmed'));
+});
+test('concurrent duplicate resolve once, 422 ambiguous, expiration and no automatic retry',async()=>{
+ let now=t,calls=0;
+ const a=new TotalPassFixtureAdapter(c,async()=>{calls++;return{status:422}},()=>now);
+ const x=a.receiveFixture('checkin',j(check()));
+ const [one,two]=await Promise.all([a.resolveFixture(x.id,'confirmed'),a.resolveFixture(x.id,'confirmed')]);
+ assert.equal(calls,1);assert.equal(one.state,'unavailable_or_expired');assert.equal(two.state,one.state);
+ assert.equal((await a.resolveFixture(x.id,'confirmed')).state,'unavailable_or_expired');assert.equal(calls,1);
+ await assert.rejects(()=>a.resolveFixture(x.id,'denied'));
+ const y=a.receiveFixture('checkin',j(check('DEMO-LATER')));now=t+11000;
+ assert.equal((await a.resolveFixture(y.id,'confirmed')).state,'expired');assert.equal(calls,1);
+ const b=new TotalPassFixtureAdapter(c,async()=>{throw Error('SECRET_RAW_BODY')},()=>t);
+ const z=b.receiveFixture('checkin',j(check()));assert.equal((await b.resolveFixture(z.id,'confirmed')).state,'needs_reconciliation');
+});
+test('booking requires trusted fixture creation time and reason; 200 terminal state not inferred',async()=>{
+ let req:any[]=[];const a=new TotalPassFixtureAdapter(c,async r=>{req.push(r);return r.operation==='authenticate'?{status:201,fixtureToken:'DEMO-TOKEN-BOOKING'}:{status:200,fixtureSlotState:'denied'}},()=>t);
+ assert.throws(()=>a.receiveFixture('booking',j(booking())));
+ const x=a.receiveFixture('booking',j(booking()),new Date(t-1000).toISOString());
+ await assert.rejects(()=>a.resolveFixture(x.id,'denied'));
+ await assert.rejects(()=>a.resolveFixture(x.id,'denied','invalid'));
+ assert.equal((await a.resolveFixture(x.id,'confirmed')).state,'denied_fixture');
+ await assert.rejects(()=>a.resolveFixture(x.id,'denied','class overbooked'));
+ assert.equal(req.length,2);assert.equal(req[0].service,'booking');assert.equal(req[1].token,'DEMO-TOKEN-BOOKING');
+ const b=new TotalPassFixtureAdapter(c,async r=>r.operation==='authenticate'?{status:201,fixtureToken:'DEMO-TOKEN'}:{status:200},()=>t);
+ const y=b.receiveFixture('booking',j(booking()),new Date(t-1000).toISOString());
+ assert.equal((await b.resolveFixture(y.id,'denied','class overbooked')).state,'needs_reconciliation');
+});
+test('fixture auth tokens separated by service, unit, and conservative expiry',async()=>{
+ let now=t,req:any[]=[];const tx=async(r:any)=>{req.push(r);return{status:201,fixtureToken:r.service==='checkin'?'DEMO-TOKEN-CHECK':'DEMO-TOKEN-BOOK'}};
+ const a=new TotalPassFixtureAdapter(c,tx,()=>now),b=new TotalPassFixtureAdapter({...c,unitId:'DEMO-UNIT-B',placeKey:'DEMO-PLACE-B'},tx,()=>now);
+ await Promise.all([a.verifyFixtureAuthentication('checkin'),a.verifyFixtureAuthentication('checkin')]);
+ await a.verifyFixtureAuthentication('booking');await b.verifyFixtureAuthentication('booking');
+ assert.equal(req.length,3);assert.equal(req[2].credentials.place_api_key,'DEMO-PLACE-B');
+ now+=23*60*60_000;await a.verifyFixtureAuthentication('checkin');assert.equal(req.length,4);
+ assert.deepEqual(a.list(),[]);
+});
+test('fixture transport timeout is uncertain and never automatically retried',async()=>{
+ let calls=0;const a=new TotalPassFixtureAdapter(c,()=>{calls++;return new Promise(()=>{})},()=>t,10);
+ const x=a.receiveFixture('checkin',j(check()));
+ assert.equal((await a.resolveFixture(x.id,'confirmed')).state,'needs_reconciliation');
+ assert.equal((await a.resolveFixture(x.id,'confirmed')).state,'needs_reconciliation');
+ assert.equal(calls,1);
+});

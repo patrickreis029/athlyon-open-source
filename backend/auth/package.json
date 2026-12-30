@@ -1,0 +1,11 @@
+{
+  "name": "@athlyon/auth-foundation",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0-local",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "jose": "6.3.1",
+    "pg": "8.23.1"
+  }
+}

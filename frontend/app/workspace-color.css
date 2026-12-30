@@ -1,0 +1,54 @@
+/* Module identity colors reinforce navigation. Status colors retain text labels;
+   they do not change authorization or financial meaning. */
+.erp-shell{
+ --h-violet:#6b46cf;--h-blue:#315fc9;--h-cyan:#0c6882;--h-green:#1b754e;
+ --h-amber:#9a6018;--h-rose:#b23d66;--h-indigo:#504dbe;--h-slate:#546478;
+ --s-violet:#623ed7;--s-blue:#2e55c5;--s-cyan:#0c7088;--s-green:#18714d;
+ --s-amber:#a05316;--s-rose:#a73b60;--s-indigo:#5147c4;--s-slate:#4b5c75;
+ --module-accent:var(--h-violet);--module-solid:var(--s-violet)
+}
+:root[data-theme=dark] .erp-shell{
+ --h-violet:#b9a0ff;--h-blue:#82b0ff;--h-cyan:#58d6e9;--h-green:#65d6a6;
+ --h-amber:#ffc178;--h-rose:#ff9db8;--h-indigo:#a6afff;--h-slate:#abc1d9;
+}
+@media(prefers-color-scheme:dark){:root[data-theme=system] .erp-shell{
+ --h-violet:#b9a0ff;--h-blue:#82b0ff;--h-cyan:#58d6e9;--h-green:#65d6a6;
+ --h-amber:#ffc178;--h-rose:#ff9db8;--h-indigo:#a6afff;--h-slate:#abc1d9;
+}}
+/* Blue: members; violet: overview/contract; cyan: schedule; green: finances/access;
+   amber: stock/operations; rose: commercial/benefits; indigo: team/integrations. */
+.erp-shell[data-page="alunos"],.erp-shell[data-page="matricula"],.erp-shell [data-module="alunos"],.erp-shell [data-module="matricula"]{--module-accent:var(--h-blue);--module-solid:var(--s-blue)}
+.erp-shell[data-page="home"],.erp-shell[data-page="planos"],.erp-shell [data-module="home"],.erp-shell [data-module="planos"]{--module-accent:var(--h-violet);--module-solid:var(--s-violet)}
+.erp-shell[data-page="agenda"],.erp-shell[data-page="treinos"],.erp-shell[data-page="iot"],.erp-shell [data-module="agenda"],.erp-shell [data-module="treinos"],.erp-shell [data-module="iot"]{--module-accent:var(--h-cyan);--module-solid:var(--s-cyan)}
+.erp-shell[data-page="financeiro"],.erp-shell[data-page="conciliacao"],.erp-shell[data-page="acesso"],.erp-shell [data-module="financeiro"],.erp-shell [data-module="conciliacao"],.erp-shell [data-module="acesso"]{--module-accent:var(--h-green);--module-solid:var(--s-green)}
+.erp-shell[data-page="estoque"],.erp-shell[data-page="operacoes"],.erp-shell [data-module="estoque"],.erp-shell [data-module="operacoes"]{--module-accent:var(--h-amber);--module-solid:var(--s-amber)}
+.erp-shell[data-page="crm"],.erp-shell[data-page="beneficios"],.erp-shell [data-module="crm"],.erp-shell [data-module="beneficios"]{--module-accent:var(--h-rose);--module-solid:var(--s-rose)}
+.erp-shell[data-page="governanca"],.erp-shell [data-module="governanca"],.erp-shell[data-page="incidentes"],.erp-shell [data-module="incidentes"],.erp-shell[data-page="privacidade"],.erp-shell [data-module="privacidade"],.erp-shell[data-page="equipe"],.erp-shell[data-page="integracoes"],.erp-shell[data-page="empresas"],.erp-shell [data-module="equipe"],.erp-shell [data-module="integracoes"],.erp-shell [data-module="empresas"]{--module-accent:var(--h-indigo);--module-solid:var(--s-indigo)}
+.erp-shell[data-page="portabilidade"],.erp-shell[data-page="config"],.erp-shell[data-page="status"],.erp-shell [data-module="portabilidade"],.erp-shell [data-module="config"],.erp-shell [data-module="status"]{--module-accent:var(--h-slate);--module-solid:var(--s-slate)}
+.erp-shell .module-icon{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;color:var(--module-accent);background:color-mix(in srgb,var(--module-accent) 13%,var(--sidebar))}
+.erp-shell .sidebar nav button{min-height:33px;gap:8px;padding:4px 7px}
+.erp-shell .sidebar nav button[aria-current=page]{background:color-mix(in srgb,var(--module-accent) 13%,var(--sidebar));color:var(--ink);border-color:color-mix(in srgb,var(--module-accent) 24%,var(--line));box-shadow:inset 3px 0 var(--module-accent)}
+.erp-shell .sidebar nav button[aria-current=page] .module-icon{background:color-mix(in srgb,var(--module-accent) 23%,var(--sidebar))}
+.erp-shell .top-current{color:var(--module-accent)}
+.erp-shell .heading h1{border-left:3px solid var(--module-accent);padding-left:10px}
+.erp-shell .btn.primary{background:var(--module-solid);color:#fff;border-color:transparent}
+.erp-shell .btn.text{color:var(--module-accent)}
+.erp-shell .heading p{padding-left:13px}
+.erp-shell .metric{
+ background:color-mix(in srgb,var(--metric-color) 6%,var(--panel));
+ border-color:color-mix(in srgb,var(--metric-color) 23%,var(--line));
+ border-top:2px solid var(--metric-color);
+}
+.erp-shell .metric strong{color:var(--metric-color)}
+.erp-shell .metric-label{color:var(--ink);gap:7px}
+.erp-shell .metric-icon{color:var(--metric-color);border-radius:7px;padding:6px;background:color-mix(in srgb,var(--metric-color) 15%,var(--panel));display:grid;place-items:center;margin-left:auto}
+.erp-shell .metric-label:has(.metric-icon)::after{display:none}
+.erp-shell .metric-label:after{width:8px;height:8px}
+.erp-shell .panel-head h2{position:relative}
+.erp-shell .dashboard-grid>.panel:nth-child(1) .panel-head h2{color:var(--h-green)}
+.erp-shell .dashboard-grid>.panel:nth-child(2) .panel-head h2{color:var(--h-amber)}
+.erp-shell .dashboard-grid>.panel:nth-child(3) .panel-head h2{color:var(--h-cyan)}
+.erp-shell .dashboard-grid>.panel:nth-child(4) .panel-head h2{color:var(--h-violet)}
+.erp-shell .dashboard-grid>.panel:nth-child(5) .panel-head h2{color:var(--h-rose)}
+.erp-shell .dashboard-grid>.panel:nth-child(6) .panel-head h2{color:var(--h-blue)}
+@media(max-width:800px){.erp-shell .sidebar nav button{padding:7px;min-height:43px}.erp-shell .metric-icon{padding:4px}.erp-shell .metric-icon svg{width:14px;height:14px}}

@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createLocalReceiptLedger} from './local-event-receipts.mjs';
+const scope=()=>({tenantId:randomUUID(),unitId:randomUUID(),nodeId:randomUUID()});
+const fixture=(n,sequence,kind,extra,now=100000)=>({kind,...n,sequence,nonce:randomUUID(),issuedAt:now,expiresAt:now+30000,...extra});
+const reject=(fn,code)=>assert.throws(fn,e=>e.code===code);
+test('synthetic scoped receipt ordering and replay do not refresh health or prove presence',()=>{
+ const a=scope(),b=scope(),ledger=createLocalReceiptLedger({nodes:[a,b]});
+ assert.equal(ledger.status(a,100000).healthStatus,'not_observed');
+ const health=fixture(a,1,'health_observation',{health:'observed'});
+ const first=ledger.receive(health,100001);assert.equal(first.replayed,false);assert.equal(first.physicalPresence,'not_established');
+ const replay=ledger.receive({...health},110000);assert.equal(replay.replayed,true);assert.equal(replay.recordedAt,first.recordedAt);assert.equal(ledger.status(a,129999).lastHealthAt,100001);
+ reject(()=>ledger.receive({...health,health:'degraded'},110000),'receipt_nonce_conflict');
+ reject(()=>ledger.receive(fixture(a,3,'health_observation',{health:'offline'}),100002),'receipt_sequence_out_of_order');
+ const receipt=fixture(a,2,'identification_receipt',{subjectRef:'DEMO-SUBJECT-'+ 'A'.repeat(32)});
+ const identified=ledger.receive(receipt,100003);assert.equal(identified.physicalPresence,'not_established');assert.equal(ledger.status(a,100004).lastSequence,2);
+ assert.equal(ledger.status(a,130000).healthStatus,'fixture_stale');reject(()=>ledger.receive(health,130000),'expired_or_future_receipt');
+ assert.equal(ledger.status(b,100000).lastSequence,0);assert.equal(ledger.status(a,130000).admission,'not_evaluated');
+});
+test('offline/degraded status is a local observation and identification does not establish admission',()=>{
+ const a=scope(),ledger=createLocalReceiptLedger({nodes:[a]});
+ ledger.receive(fixture(a,1,'health_observation',{health:'offline'}),100000);
+ assert.equal(ledger.status(a,100001).healthStatus,'fixture_offline');
+ ledger.receive(fixture(a,2,'identification_receipt',{subjectRef:'DEMO-SUBJECT-'+'B'.repeat(32)}),100002);
+ const state=ledger.status(a,100003);assert.equal(state.healthStatus,'fixture_offline');assert.equal(state.physicalPresence,'not_established');assert.equal(state.emergencyExit,'outside_scope_independent');
+ ledger.receive(fixture(a,3,'health_observation',{health:'degraded'}),100004);
+ assert.equal(ledger.status(a,100005).healthStatus,'fixture_degraded');
+});
+test('strict scope, expiry, receipt fields, bounded fixture and no physical decision kinds',()=>{
+ const a=scope(),b=scope(),ledger=createLocalReceiptLedger({nodes:[a],maxReceipts:1});
+ reject(()=>ledger.receive(fixture(b,1,'health_observation',{health:'observed'}),100001),'unregistered_fixture_scope');
+ reject(()=>ledger.receive(fixture({...a,unitId:b.unitId},1,'health_observation',{health:'observed'}),100001),'unregistered_fixture_scope');
+ reject(()=>ledger.receive(fixture(a,1,'health_observation',{health:'observed'},110000),100000),'expired_or_future_receipt');
+ reject(()=>ledger.receive(fixture(a,1,'health_observation',{health:'observed',expiresAt:400000}),100000),'invalid_receipt_envelope');
+ reject(()=>ledger.receive(fixture(a,1,'identification_receipt',{subjectRef:'real identifier'}),100000),'invalid_opaque_fixture_reference');
+ reject(()=>ledger.receive(fixture(a,1,'identification_receipt',{subjectRef:'DEMO-SUBJECT-'+'A'.repeat(32),extra:'fixture'}),100000),'invalid_receipt_fields');
+ for(const kind of ['decision','confirmed_entry','exit'])reject(()=>ledger.receive(fixture(a,1,kind,{}),100000),'invalid_receipt_fields');
+ ledger.receive(fixture(a,1,'health_observation',{health:'observed'}),100000);
+ reject(()=>ledger.receive(fixture(a,2,'health_observation',{health:'offline'}),100001),'fixture_capacity_reached');
+ assert.equal(ledger.status(a,100001).lastSequence,1);
+});

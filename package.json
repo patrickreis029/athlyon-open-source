@@ -1,0 +1,29 @@
+{
+  "name": "athlyon-erp",
+  "version": "0.2.0-local",
+  "private": true,
+  "type": "module",
+  "description": "Athlyon ERP: local modular development foundation; not production.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test spike/*.test.mjs",
+    "demo": "node spike/demo-server.mjs",
+    "test:foundation": "node --test backend/db/*.test.mjs",
+    "test:api": "node --test backend/api/*.test.ts",
+    "dev:api": "node backend/api/server.ts",
+    "build:web": "npm --prefix frontend run build:fixture",
+    "test:all": "node --test --test-concurrency=2 backend/db/*.test.mjs backend/api/*.test.ts backend/api/modules/*.test.ts backend/auth/*.test.mjs backend/admin/*.test.mjs backend/integrations/*.test.ts backend/identity/*.test.mjs frontend/lib/verified-bff.test.mjs backend/connect/*.test.mjs",
+    "test:auth": "node --test backend/auth/*.test.mjs backend/admin/*.test.mjs",
+    "install:auth": "npm --prefix backend/auth ci --ignore-scripts",
+    "typecheck:backend": "frontend/node_modules/.bin/tsc --noEmit --allowImportingTsExtensions --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck --allowJs --checkJs false --types node --typeRoots frontend/node_modules/@types backend/api/server.ts backend/api/modules/*.ts backend/integrations/*.ts",
+    "verify:local": "npm run typecheck:backend && npm --prefix frontend run typecheck && npm run test:all && npm run build:web && node preview/smoke.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  }
+}

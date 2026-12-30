@@ -1,0 +1,31 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {startLocalApi} from '../server.ts';
+test('atomic enrollment rejects stale, unsupported and mismatched terms; pending access is exact and scoped',async t=>{
+ const app=await startLocalApi({port:0});t.after(()=>app.close());const a=app.server.address();assert(a&&typeof a!=='string');const host='http://127.0.0.1:'+a.port;
+ const base='/api/v1/tenants/'+app.ids.tenantId+'/units/'+app.ids.unitId,other=base.replace(app.ids.unitId,app.ids.secondUnitId);
+ async function req(path:string,data?:object,session='demo-a-owner',key=randomUUID()){const r=await fetch(host+path,{method:data?'POST':'GET',headers:{'x-demo-session':session,...(data?{'content-type':'application/json','idempotency-key':key}:{})},...(data?{body:JSON.stringify(data)}:{})});return {status:r.status,x:await r.json()}}
+ const policy={title:'DEMO Termo',rights:'DEMO direitos',duties:'DEMO deveres',conduct:'DEMO conduta',durationDays:null,modalities:['DEMO treino'],unitScope:'home_unit',renewal:'manual',initialFeeMinor:0,discountMinor:0,loyaltyDays:0,noticeDays:0,freezeAllowed:false,freezeMaxDays:null,cancellationRule:'none',cancellationFixedMinor:0,cancellationBasisPoints:0};
+ const p=(await req(base+'/plans',{name:'Plano DEMO',priceMinor:9900,period:'monthly',currency:'BRL'})).x,s=(await req(base+'/students',{name:'Aluno Exemplo Journey',memberRef:'DEMO-JOURNEY'})).x;
+ const sys=await req(base+'/systemterms-current');assert.equal(sys.status,200);
+ const route=base+'/enrollmentflow-journey',input={studentId:s.id,planId:p.id,planVersion:p.version,termsVersion:1,acceptanceRef:'DEMO-ACEITE-JOURNEY',terms:true,systemTerms:true,systemTermsVersion:sys.x.term.version,systemAcceptanceRef:'DEMO-SYSTEM-JOURNEY',academyRubricRef:'DEMO-RUBRICA-1',systemRubricRef:'DEMO-RUBRICA-2',signatureRef:'DEMO-SIGN-JOURNEY'};
+ assert.equal((await req(route,input)).status,409);
+ const t1=await req(base+'/contractterms-plans/'+p.id+'/publish',{...policy,initialFeeMinor:10});assert.equal(t1.status,201,JSON.stringify(t1.x));
+ assert.equal((await req(route,input)).status,409);
+ const t2=await req(base+'/contractterms-plans/'+p.id+'/publish',policy);assert.equal(t2.status,201,JSON.stringify(t2.x));
+ assert.equal((await req(route,input)).status,409);
+ for(const resource of ['enrollments','invoices','contracts','entitlements'])assert.equal((await req(base+'/'+resource+'?limit=100')).x.items.length,0);
+ const ready={...input,termsVersion:2};
+ assert.equal((await req(route,{...ready,terms:false})).status,400);
+ assert.equal((await req(route,{...ready,systemTerms:false})).status,400);
+ assert.equal((await req(route,{...ready,systemTermsVersion:sys.x.term.version+1})).status,409);
+ assert.equal((await req(route,{...ready,academyRubricRef:ready.systemRubricRef})).status,400);
+ assert.equal((await req(route,{...ready,signatureRef:''})).status,400);
+ for(const resource of ['enrollments','invoices','contracts','entitlements'])assert.equal((await req(base+'/'+resource+'?limit=100')).x.items.length,0);
+ assert.equal((await req(route,ready,'demo-a-reception')).status,403);
+ const key=randomUUID(),created=await req(route,ready,'demo-a-owner',key);assert.equal(created.status,201,JSON.stringify(created.x));assert.equal(created.x.invoice.amountMinor,9900);assert.equal(created.x.effectiveAllowed,false);assert.equal(created.x.academyAcceptance.version,ready.termsVersion);assert.equal(created.x.systemAcceptance.version,ready.systemTermsVersion);assert.equal(created.x.academyAcceptance.acceptanceRef,ready.acceptanceRef);assert.equal(created.x.systemAcceptance.acceptanceRef,ready.systemAcceptanceRef);assert.equal(created.x.systemAcceptance.academyRubricRef,ready.academyRubricRef);assert.equal(created.x.systemAcceptance.systemRubricRef,ready.systemRubricRef);assert.equal(created.x.systemAcceptance.signatureRef,ready.signatureRef);
+ assert.equal((await req(route,ready,'demo-a-owner',key)).x.enrollmentId,created.x.enrollmentId);
+ assert.equal((await req(route,ready)).status,409);
+ const state='/enrollmentflow-journey/'+created.x.enrollmentId+'?invoiceId='+created.x.invoiceId;
+ assert.equal((await req(other+state)).status,404);assert.equal((await req(base+state.replace(created.x.invoiceId,randomUUID()))).status,404);
+ const payment=await req('/dev/tenants/'+app.ids.tenantId+'/units/'+app.ids.unitId+'/payment-events',{invoiceId:created.x.invoiceId,eventId:'DEMO-JOURNEY-CONFIRMED',type:'confirmed'});assert.equal(payment.status,200,JSON.stringify(payment.x));
+ const after=await req(base+state);assert.equal(after.x.invoice.status,'paid');assert.equal(after.x.enrollmentStatus,'active');assert.equal(after.x.effectiveAllowed,true);
+});

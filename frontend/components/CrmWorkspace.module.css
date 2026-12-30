@@ -1,0 +1,64 @@
+.root{display:grid;gap:13px;min-width:0}.notice{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);background:var(--hover);border-radius:6px;color:var(--muted);font-size:12px}.success{background:var(--good-bg);color:var(--good);border-color:transparent}.error{background:var(--bad-bg);color:var(--bad);border-color:transparent}.filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px}.filters label{min-width:130px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:7px}.stat{padding:12px 15px;border-right:1px solid var(--line);display:grid;gap:4px}.stat:last-child{border:0}.stat span{font-size:11px;color:var(--muted)}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}.tabs{display:flex;flex-wrap:wrap;gap:3px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.tabs button{padding:8px 12px;border:0;border-radius:4px;background:transparent;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}.tabs button[aria-selected=true]{background:var(--nav-bg,var(--brand-soft));color:var(--nav-ink,var(--brand))}.card{background:var(--panel);border:1px solid var(--line);border-radius:7px;min-width:0;overflow:hidden}.head{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.head h2{font-size:15px}.head p,.sub{font-size:12px;color:var(--muted)}.form{display:grid;padding:13px 15px;gap:12px;background:var(--hover);border-bottom:1px solid var(--line)}.form input,.form select{width:100%}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;align-items:center;gap:7px;justify-content:flex-end;flex-wrap:wrap}.pipeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}.lane{min-width:0;background:var(--hover);border:1px solid var(--line);border-radius:6px;display:grid;gap:7px;align-content:start;padding:9px}.laneHead{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12px;font-weight:700}.tile{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:5px;display:grid;gap:8px;min-width:0;font-size:12px;overflow-wrap:anywhere}.tile strong{font-size:13px}.tile select{width:100%}.tile .actions{justify-content:flex-start}.empty{padding:14px;text-align:center;color:var(--muted);font-size:12px}.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 15px;border-top:1px solid var(--line);min-width:0;font-size:13px}.row strong,.row small{display:block;overflow-wrap:anywhere}.row small{font-size:11px;color:var(--muted)}.row:first-child{border:0}.row .actions{justify-content:flex-end}.confirm{padding:12px 15px;background:var(--warn-bg);color:var(--warn);display:grid;gap:8px;border-bottom:1px solid var(--line)}.sources{margin:0;font-size:11px;color:var(--muted);padding:0 2px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:1fr}.row{padding:10px 12px;grid-template-columns:minmax(0,1fr) auto}.row>.sub{grid-column:1;grid-row:2}.row .actions{grid-column:2;grid-row:1/3}.head,.form{padding:12px}}
+@media(max-width:430px){.pipeline{grid-template-columns:1fr}.stat{padding:10px}.stat strong{font-size:19px}.tabs button{padding:7px 8px}.filters label{min-width:100px;flex:1}}
+
+.originStrip{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--hover);padding:9px 12px;gap:12px}.originStrip span{display:grid;gap:3px;min-width:74px;color:var(--muted);font-size:11px}.originStrip strong{font-size:15px;color:var(--ink)}
+
+/* Workspace board: lanes are scrollable on desktop, stacked on phones. */
+:global(.erp-shell) .root{gap:11px}
+:global(.erp-shell) .stats{border-radius:8px;background:var(--panel)}
+:global(.erp-shell) .stat{padding:11px 13px}
+:global(.erp-shell) .stat strong{color:var(--ink);font-weight:650}
+:global(.erp-shell) .tabs{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 1px;gap:12px}
+:global(.erp-shell) .tabs button{border-radius:0;padding:9px 5px 10px;border-bottom:2px solid transparent;font-size:12.5px;background:transparent}
+:global(.erp-shell) .tabs button[aria-selected=true]{color:var(--ink);background:transparent;border-bottom-color:var(--brand)}
+:global(.erp-shell) .card{border-radius:8px}
+:global(.erp-shell) .head{padding:10px 13px}
+:global(.erp-shell) .pipeline{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(220px,1fr);overflow-x:auto;background:var(--bg);padding:12px;gap:9px;min-height:290px;scrollbar-width:thin;overscroll-behavior-inline:contain}
+:global(.erp-shell) .lane{min-height:264px;align-content:start;background:var(--panel);border-radius:8px;gap:8px;padding:9px}
+:global(.erp-shell) .laneHead{font-size:12px;font-weight:650;justify-content:flex-start}
+:global(.erp-shell) .laneHead::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--data-blue);flex:none}
+:global(.erp-shell) .laneHead > span:last-child{margin-left:auto}
+:global(.erp-shell) .lane[data-stage="contacted"] .laneHead::before{background:var(--data-violet)}
+:global(.erp-shell) .lane[data-stage="qualified"] .laneHead::before{background:var(--data-blue)}
+:global(.erp-shell) .lane[data-stage="proposal"] .laneHead::before{background:var(--data-amber)}
+:global(.erp-shell) .lane[data-stage="won"] .laneHead::before{background:var(--good)}
+:global(.erp-shell) .lane[data-stage="lost"] .laneHead::before{background:var(--bad)}
+:global(.erp-shell) .tile{background:var(--hover);border-radius:7px;padding:10px;gap:7px}
+:global(.erp-shell) .tile strong{font-weight:650}
+:global(.erp-shell) .tile label{font-size:11px}
+:global(.erp-shell) .row{padding:9px 12px}
+:global(.erp-shell) .row:hover{background:var(--hover)}
+@media(max-width:760px){
+  :global(.erp-shell) .pipeline{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;overflow-x:visible;gap:8px}
+  :global(.erp-shell) .lane{min-height:100px}
+}
+@media(max-width:430px){:global(.erp-shell) .pipeline{grid-template-columns:1fr}:global(.erp-shell) .tabs{gap:4px}}
+
+/* Color indicates a named stage, with the stage name retained for accessibility. */
+:global(.erp-shell) .lane{--lane-color:var(--h-blue);border-top:2px solid var(--lane-color)}
+:global(.erp-shell) .lane[data-stage="contacted"]{--lane-color:var(--h-violet)}
+:global(.erp-shell) .lane[data-stage="qualified"]{--lane-color:var(--h-cyan)}
+:global(.erp-shell) .lane[data-stage="proposal"]{--lane-color:var(--h-amber)}
+:global(.erp-shell) .lane[data-stage="won"]{--lane-color:var(--h-green)}
+:global(.erp-shell) .lane[data-stage="lost"]{--lane-color:var(--bad)}
+:global(.erp-shell) .laneHead{padding:6px 7px;border-radius:6px;color:var(--lane-color);background:color-mix(in srgb,var(--lane-color) 10%,var(--panel))}
+:global(.erp-shell) .laneHead::before{background:var(--lane-color)!important}
+:global(.erp-shell) .tile{border-left:2px solid var(--lane-color)}
+:global(.erp-shell) .stat:nth-child(1) strong{color:var(--h-blue)}
+:global(.erp-shell) .stat:nth-child(2) strong{color:var(--h-rose)}
+:global(.erp-shell) .stat:nth-child(3) strong{color:var(--h-green)}
+:global(.erp-shell) .stat:nth-child(4) strong{color:var(--h-amber)}
+:global(.erp-shell) .tabs button[aria-selected=true]{border-bottom-color:var(--h-rose)}
+/* CRM layout, isolated from the shared workspace design. */
+.context{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11.5px;line-height:1.4;min-width:0}.context svg{color:var(--module-accent,var(--brand))}
+:global(.erp-shell) .filters{align-items:end;gap:8px}.filters label{display:grid;gap:4px;font-size:12px}.filters a{text-decoration:none!important;font-size:12px}.filters a:hover{border-color:var(--module-accent,var(--brand))}
+:global(.erp-shell) .tabs{gap:4px;align-items:stretch}.tabs button{min-height:39px;white-space:normal;text-align:left;cursor:pointer;line-height:1.3}.tabs button:focus-visible{outline:2px solid var(--module-accent,var(--brand));outline-offset:2px}
+:global(.erp-shell) .pipeline{grid-auto-columns:minmax(205px,1fr);min-height:0;padding:12px;scroll-snap-type:x proximity;overscroll-behavior-inline:contain}.pipeline:focus-visible{outline:2px solid var(--module-accent,var(--brand));outline-offset:-3px}.lane{scroll-snap-align:start}.laneHead{position:sticky;top:0;min-height:32px;min-width:0;gap:5px}.lane .empty{border:1px dashed var(--line);border-radius:6px;padding:12px 8px;margin:0;color:var(--muted)}.lane .tile{box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent)}.lane .tile .actions{gap:4px}.lane .tile .actions button{min-height:30px;padding:5px 7px;font-size:11px}.tile select{min-width:0}
+.form input:not([type=checkbox]),.form select{min-width:0;max-width:100%;border-color:var(--line);background:var(--panel)}.form label{min-width:0}
+.contactGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;min-width:0}.contactHistory{grid-column:1/-1}.contactGrid>.card{min-width:0}.contactGrid .fields{grid-template-columns:1fr}.contactGrid .head{align-items:start}.contactGrid .head h2{overflow-wrap:anywhere}.contactGrid .form{background:var(--panel);border-bottom:0;padding:12px}.contactGrid .actions{justify-content:flex-start}.contactGrid .head .actions{flex-wrap:wrap}.contactGrid .form .notice{font-size:11px;padding:8px}.contactFilters{background:var(--panel);border-bottom:0}.contactFilters .fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.filterFooter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.filterFooter button{padding:4px 8px;min-height:30px}.contactCheck{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;min-height:0!important;margin:0!important;font-size:12px!important;color:var(--ink)!important;line-height:1.4}.contactCheck input[type=checkbox]{width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;flex:0 0 16px!important;margin:2px 0 0!important;padding:0!important;accent-color:var(--module-solid,var(--brand))}.contactCheck span{display:block;min-width:0}
+@media(max-width:1020px){.contactFilters .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.contactGrid{grid-template-columns:minmax(0,1fr)}.contactGrid .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){:global(.erp-shell) .pipeline{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));scroll-snap-type:none;min-height:0;padding:8px;overflow-x:visible}.laneHead{position:static}.lane .empty{padding:9px 6px}.contactGrid .fields{grid-template-columns:minmax(0,1fr)}.tabs button{flex:1 1 29%;justify-content:center;padding:7px 6px!important;font-size:11.5px!important}.contactGrid .form .actions button{width:100%}.contactFilters .form{padding:10px}}
+@media(max-width:430px){:global(.erp-shell) .pipeline{grid-template-columns:minmax(0,1fr)}.contactFilters .fields{grid-template-columns:minmax(0,1fr)}.contactGrid .head,.contactGrid .form{padding:10px 12px}.tabs button{min-height:35px}.context{font-size:11px}.stat strong{font-size:17px}}
+@media(max-width:760px){:global(.erp-shell) .lane[data-empty=true]{min-height:0;padding:5px 6px;gap:3px}.lane[data-empty=true] .laneHead{min-height:29px;padding:5px 6px}.lane[data-empty=true] .empty{border:none;background:none;margin:0;padding:0 7px 3px;font-size:10px;text-align:left}.lane[data-empty=false]{min-height:0}}
+@media(max-width:430px){.lane[data-empty=true] .empty{display:none}}

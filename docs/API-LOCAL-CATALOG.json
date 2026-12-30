@@ -1,0 +1,269 @@
+{
+  "status": "local-fixture-catalog",
+  "openApi": "docs/openapi.json (draft)",
+  "groups": [
+    {
+      "name": "Alunos e contratos",
+      "summary": "Cadastros, planos com versão, matrícula, aceite e fatura; ações de ciclo de vida ficam no ambiente sintético.",
+      "routes": [
+        "GET students | plans | enrollments | contracts | invoices | entitlements [/{id}]",
+        "POST students | plans | enrollments | invoices",
+        "POST contracts/{id}/sign",
+        "PATCH students/{id} | plans/{id}",
+        "POST students/{id}/block | unblock | archive",
+        "POST enrollments/{id}/freeze | reactivate | cancel",
+        "GET students/{id}/access-state"
+      ],
+      "limit": "Listagem núcleo: cursor UUID e limit 1–100 (25 padrão). Alterações de versão indicadas exigem If-Match."
+    },
+    {
+      "name": "Financeiro local",
+      "summary": "Obrigações, caixa, lançamentos, conciliação e visão gerencial. Sem movimentação de dinheiro.",
+      "routes": [
+        "GET finance-accounts | finance-obligations | finance-cash-sessions | finance-postings | finance-recurrences | finance-reconciliation [/{id}]",
+        "POST finance-accounts | finance-obligations | finance-cash-sessions | finance-recurrences | finance-reconciliation | finance-invoice-settlements",
+        "POST finance-obligations/{id}/settle | cancel",
+        "POST finance-postings/{id}/reverse",
+        "POST finance-cash-sessions/{id}/close",
+        "POST finance-recurrences/{id}/generate | revoke",
+        "POST finance-invoice-settlements/{id}/refund",
+        "GET finance-reports?start=YYYY-MM-DD&end=YYYY-MM-DD"
+      ],
+      "limit": "Centavos BRL, caixa manual e competência demonstrativa separados. Até 100 por listagem."
+    },
+    {
+      "name": "Agenda",
+      "summary": "Modalidades, salas, turmas, sessões, reserva, lista de espera e presença manual sintética.",
+      "routes": [
+        "GET agenda-modalities | agenda-rooms | agenda-classes | agenda-sessions | agenda-reservations [/{id}]",
+        "POST agenda-modalities | agenda-rooms | agenda-classes | agenda-sessions | agenda-reservations",
+        "POST agenda-sessions/{id}/cancel",
+        "POST agenda-reservations/{id}/cancel | attendance"
+      ],
+      "limit": "Até 1000 itens por lista, horários UTC. Reserva não é entrada na academia."
+    },
+    {
+      "name": "Comercial (CRM)",
+      "summary": "Leads, oportunidades, etapas e tarefas registradas localmente. Nenhuma mensagem enviada.",
+      "routes": [
+        "GET crm-leads | crm-opportunities | crm-tasks | crm-activities | crm-metrics",
+        "POST crm-leads | crm-opportunities | crm-tasks",
+        "POST crm-opportunities/{id}/stage | convert",
+        "POST crm-tasks/{id}/complete"
+      ],
+      "limit": "Sem rede externa, campanhas reais ou entrega por WhatsApp."
+    },
+    {
+      "name": "Estoque e PDV",
+      "summary": "Produtos, movimentações e venda/cancelamento sintético; pagamento externo indisponível.",
+      "routes": [
+        "GET inventory-products | inventory-movements | inventory-sales [/{id}]",
+        "GET inventory-report",
+        "POST inventory-products | inventory-movements | inventory-sales",
+        "POST inventory-sales/{id}/cancel"
+      ],
+      "limit": "Estoque local por unidade; sem emissão fiscal ou integração de terminal."
+    },
+    {
+      "name": "Treinos",
+      "summary": "Catálogo de exercícios local, fichas, sessões, séries e avaliação sintética.",
+      "routes": [
+        "GET training-exercises | training-workouts | training-sessions | training-assessments | training-assignments",
+        "GET training-workouts/{id} | training-sessions/{id} | training-assessments/{id} | training-assignments/{id}",
+        "POST training-workouts | training-sessions | training-assessments",
+        "POST training-sessions/{id}/sets | finish"
+      ],
+      "limit": "Fixtures e biblioteca própria de demonstração; avaliação profissional e autorização reais pendentes."
+    },
+    {
+      "name": "Equipe",
+      "summary": "Perfis de acesso, membros, convites locais e audit trail. Somente proprietário autorizado.",
+      "routes": [
+        "GET team-profiles | team-members | team-invites | team-candidates | team-permissions | team-audit",
+        "POST team-profiles | team-members | team-invites",
+        "POST team-profiles/{id}/revoke | team-members/{id}/revoke | team-invites/{id}/revoke"
+      ],
+      "limit": "Convite fictício não é conta/login, não há envio por e-mail."
+    },
+    {
+      "name": "Registro de integrações",
+      "summary": "Checklist de fornecedores e diagnóstico de prontidão local, sem ligação a terceiros.",
+      "routes": [
+        "GET integrations [/{id}]",
+        "POST integrations",
+        "PATCH integrations/{id}",
+        "GET integrations/{id}/diagnostics",
+        "POST integrations/{id}/diagnostics",
+        "GET payment-method-readiness"
+      ],
+      "limit": "Catálogo fixo, nenhum segredo ou conexão homologada; sem operações externas."
+    },
+    {
+      "name": "Operações",
+      "summary": "Eventos locais, assinaturas de evento, registro de entrega sintética e importação em etapas.",
+      "routes": [
+        "GET operations-overview | operations-events | operations-subscriptions | operations-deliveries | operations-imports",
+        "GET operations-imports/{id}",
+        "POST operations-subscriptions | operations-deliveries | operations-imports",
+        "POST operations-subscriptions/{id}/disable",
+        "POST operations-imports/{id}/commit | abort"
+      ],
+      "limit": "Não é webhook de saída real; não há URL externa nem disparo."
+    },
+    {
+      "name": "Ciclos de cobrança",
+      "summary": "Programação de ciclo e confirmação simulada; cobrança real depende de homologação.",
+      "routes": [
+        "GET billing-readiness",
+        "GET billing-schedules | billing-cycles [/{id}]",
+        "POST billing-schedules",
+        "POST billing-schedules/{id}/pause | resume | cancel | generate",
+        "POST billing-cycles/{id}/cancel",
+        "GET | POST billing-cycles/{id}/events"
+      ],
+      "limit": "Eventos fictícios; nenhum adquirente ou cobrança automática real."
+    },
+    {
+      "name": "Portabilidade",
+      "summary": "Exportação local com manifesto e relatório de importação; dados sintéticos.",
+      "routes": [
+        "GET portability-exports | portability-import-report",
+        "POST portability-exports"
+      ],
+      "limit": "Não garante migração de fornecedor nem exportação de dados reais."
+    },
+    {
+      "name": "Privacidade e direitos dos titulares",
+      "summary": "Protocolos sintéticos por unidade, verificação, análise de retenção, execução simulada e histórico.",
+      "routes": [
+        "GET privacy-requests [/{id}] | privacy-policy",
+        "POST privacy-requests",
+        "POST privacy-requests/{id}/verify | review | execute | close"
+      ],
+      "limit": "Nenhum dado real é corrigido, apagado, entregue ou exportado."
+    },
+    {
+      "name": "Incidentes de segurança",
+      "summary": "Registro sintético, triagem, evidências, decisões, prazos indicativos e encerramento.",
+      "routes": [
+        "GET incidents-cases [/{id}]",
+        "POST incidents-cases",
+        "POST incidents-cases/{id}/triage | evidence | review | notice | contain | close"
+      ],
+      "limit": "Comunicações apenas simuladas; prazos estimados exigem revisão humana."
+    },
+    {
+      "name": "Inventário de tratamento",
+      "summary": "Finalidades, categorias, bases legais propostas, retenção, revisão e histórico por unidade.",
+      "routes": [
+        "GET governance-operations [/{id}] | governance-catalog",
+        "POST governance-operations",
+        "POST governance-operations/{id}/revise | review"
+      ],
+      "limit": "Registro local e revisão humana; nenhuma conclusão jurídica ou exclusão automática."
+    },
+    {
+      "name": "Central de pagamentos por unidade",
+      "summary": "Contas próprias independentes para online e presencial, terminais, comparação de propostas e conciliação sintética.",
+      "routes": [
+        "GET merchantpay-accounts | merchantpay-terminals | merchantpay-orders | merchantpay-quotes [/{id}]",
+        "POST merchantpay-accounts | merchantpay-terminals | merchantpay-orders | merchantpay-quotes",
+        "POST merchantpay-accounts/{id}/default | readiness",
+        "POST merchantpay-terminals/{id}/disable",
+        "POST merchantpay-orders/{id}/outcome | reconcile"
+      ],
+      "limit": "Somente referências DEMO, cotações hipotéticas, confirmação local; sem conexão, liquidação ou movimentação real."
+    },
+    {
+      "name": "Ficha completa de aluno (fixture)",
+      "summary": "Cadastro independente e atômico, perfil complementar, pesquisa e vínculos legais/financeiros/dependentes com vigência e histórico local.",
+      "routes": [
+        "GET student-profiles [/{id}] | student-relations [/{id}]",
+        "GET student-profiles?search=... | student-relations?studentId=...",
+        "POST student-profiles | student-relations",
+        "PATCH student-profiles/{id}",
+        "POST student-relations/{id}/revoke"
+      ],
+      "limit": "Somente dados DEMO; lista limitada a 100 com aviso; titularidade e representação jurídicas ainda não verificadas."
+    },
+    {
+      "name": "Modelos contratuais versionados",
+      "summary": "Publicação de versão de termo, direitos/deveres, regras configuráveis, documento imutável por matrícula, aceite demonstrativo e prévia hipotética de cancelamento.",
+      "routes": [
+        "GET contractterms-plans/{id} | contractterms-plans/{id}/versions",
+        "POST contractterms-plans/{id}/publish",
+        "GET contractterms-enrollments/{id}",
+        "POST contractterms-enrollments/{id}/accept | preview-cancellation"
+      ],
+      "limit": "Sem assinatura jurídica, multa real ou cobrança; algumas regras comerciais são cadastradas mas ainda não executadas."
+    },
+    {
+      "name": "Jornada de matrícula independente",
+      "summary": "Seleção de aluno existente e versão publicada de termo; matrícula, aceite e fatura em operação local atômica, retomada de estado por identificadores específicos.",
+      "routes": [
+        "POST enrollmentflow-journey",
+        "GET enrollmentflow-journey [?cursor=...] | enrollmentflow-journey/{id}?invoiceId=..."
+      ],
+      "limit": "Owner fixture, sem pagamento real; taxa/desconto/duração personalizada não suportados na jornada enquanto não houver regra de faturamento validada."
+    },
+    {
+      "name": "Termos de uso Athlyon e evidências de rubrica (fixture)",
+      "summary": "Versão separada dos termos do sistema, snapshot por matrícula, aceite distinto do contrato da academia e referências de rubricas e assinatura fictícias.",
+      "routes": [
+        "GET systemterms-current",
+        "GET systemterms-enrollments/{id}",
+        "POST systemterms-enrollments/{id}/accept"
+      ],
+      "limit": "Duas páginas lógicas de demonstração, referências sintéticas e não assinatura jurídica ou consentimento LGPD; documento definitivo precisa revisão."
+    },
+    {
+      "name": "Contrato comercial SaaS e apuração por CNPJ",
+      "summary": "Política sintética parametrizável por unidade; limite e valores de teste, alíquota ilustrativa, aceite e histórico.",
+      "routes": [
+        "GET saascommercial-context | saascommercial-policies [/{id}] | saascommercial-calculations [/{id}]",
+        "POST saascommercial-policies | saascommercial-calculations",
+        "POST saascommercial-policies/{id}/accept"
+      ],
+      "limit": "Sem cobrança ou preço real; receita declarada manualmente, deduções não conciliadas; parâmetros exclusivamente sintéticos."
+    },
+    {
+      "name": "Solicitações de ciclo contratual",
+      "summary": "Prévia de efeito e fluxo de solicitação/decisão de cancelamento e trancamento com motivo, vigência e histórico.",
+      "routes": [
+        "GET enrollmentlifecycle-requests [/{id}] | enrollmentlifecycle-enrollments",
+        "POST enrollmentlifecycle-enrollments/{id}/preview | enrollmentlifecycle-requests",
+        "POST enrollmentlifecycle-requests/{id}/decide | execute"
+      ],
+      "limit": "Execução local restrita a casos autorizados e sem alterações financeiras; outros casos aguardam análise; sem penalidade ou estorno real."
+    },
+    {
+      "name": "Recorrência de agenda",
+      "summary": "Regra semanal/quinzenal, prévia de datas e conflitos, exceções e geração atômica de sessões, sem alterar reservas anteriores.",
+      "routes": [
+        "GET agendarecurrence-batches",
+        "POST agendarecurrence-preview | agendarecurrence-generate"
+      ],
+      "limit": "Sem envio de comunicação, recorrência limitada e sem vínculo de elegibilidade do plano à modalidade."
+    },
+    {
+      "name": "Contatos e preferências de CRM",
+      "summary": "Contatos fictícios, carteira e responsável, eventos de opt-in/out e registro local de tentativas/retornos/follow-up.",
+      "routes": [
+        "GET crmcontact-profiles [/{id}] | crmcontact-events [?leadId=...]",
+        "POST crmcontact-profiles | crmcontact-events",
+        "PATCH crmcontact-profiles/{id}"
+      ],
+      "limit": "Sem envio, scheduler, contato real ou consentimento jurídico; opt-out governa somente operações locais registradas."
+    },
+    {
+      "name": "PDV carrinho de múltiplos produtos",
+      "summary": "Venda de múltiplas linhas atômica, disponibilidade, custo/preço em snapshot, retorno compensatório e histórico.",
+      "routes": [
+        "GET inventorycart-carts [/{id}] [?cursor=...]",
+        "POST inventorycart-carts",
+        "POST inventorycart-carts/{id}/return"
+      ],
+      "limit": "Registro fictício de movimentos, devolução por linha integral, não pagamento ou estorno monetário; sem integração fiscal."
+    }
+  ]
+}
